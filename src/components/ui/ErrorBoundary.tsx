@@ -19,7 +19,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     console.error('Unhandled error:', error, info.componentStack)
   }
 
-  handleReload = () => {
+  private handleReload = () => {
     window.location.href = '/'
   }
 
@@ -27,16 +27,18 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (this.state.hasError) {
       return (
         <main className="error-state">
-          <div className="container">
-            <h1>Something went wrong</h1>
-            <p>An unexpected error occurred. Please reload the page to continue.</p>
-            <button type="button" className="btn btn-primary" onClick={this.handleReload}>
-              Reload
-            </button>
-          </div>
+          <small>Error</small>
+          <h1>
+            Something went wrong<em>.</em>
+          </h1>
+          <p>An unexpected error occurred. Reload the page to try again.</p>
+          <button type="button" className="cta" onClick={this.handleReload}>
+            Reload page ↻
+          </button>
         </main>
       )
     }
+
     return this.props.children
   }
 }

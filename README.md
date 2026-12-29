@@ -1,12 +1,14 @@
 # Portfolio
 
-Personal portfolio built with **React**, **TypeScript**, and **Vite**.
+Personal portfolio for **Bir Mehto** (Flutter Developer), built with **React 19**, **TypeScript**, **React Router**, and **Vite**.
 
 ## Stack
 
 - **React 19** + **TypeScript**
 - **Vite** for build tooling
-- **React Router** for routing
+- **React Router** for client-side routing (`/`, `/projects`, 404 fallback)
+- **Formspree** (`@formspree/react`) for the contact form
+- Interactive 3D Flutter emblem rendered on HTML5 `<canvas>`
 - Deployed via **Vercel**
 
 ## Getting Started
@@ -24,13 +26,18 @@ npm run build
 
 ## Project Structure
 
-```
+```text
 src/
 ├── components/
-│   ├── sections/   # Hero, About, Skills, Contact
-│   └── ui/         # Reusable UI (Section, TiltCard)
-├── data/           # Content (projects, skills, stats)
-├── hooks/          # Custom hooks (useScrollReveal, useTilt)
-├── pages/          # Route pages (Home, ProjectsPage)
-└── types/          # TypeScript interfaces
+│   ├── layout/     # Header, Footer
+│   ├── sections/   # EmblemCanvas, ProjectGallery, ContactSection
+│   └── ui/         # ErrorBoundary
+├── data/           # Projects, skill groups, contact links
+├── hooks/          # useDocumentTitle
+├── pages/          # HomePage, ProjectsPage, NotFoundPage
+├── types/          # TypeScript interfaces
+├── engine.ts       # Interactive 3D Flutter emblem canvas engine
+├── App.tsx         # Routing and layout shell
+├── main.tsx        # App entry point
+└── index.css       # Design system and responsive styles
 ```

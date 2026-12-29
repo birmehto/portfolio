@@ -1,28 +1,32 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-export function useScrollReveal<T extends HTMLElement>(revealChildren = false) {
+export function useScrollReveal<T extends HTMLElement>() {
   const ref = useRef<T>(null)
+  const [revealed, setRevealed] = useState(false)
 
   useEffect(() => {
-    const el = ref.current
-    if (!el) return
+    const element = ref.current
+    if (!element) return
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reducedMotion || typeof IntersectionObserver === 'undefined') {
+      setRevealed(true)
+      return
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          if (revealChildren) {
-            el.querySelectorAll('.reveal').forEach(child => child.classList.add('visible'))
-          }
-          el.classList.add('visible')
-          observer.unobserve(el)
+        if (entry?.isIntersecting) {
+          setRevealed(true)
+          observer.disconnect()
         }
       },
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.12, rootMargin: '0px 0px -36px 0px' },
     )
 
-    observer.observe(el)
+    observer.observe(element)
     return () => observer.disconnect()
-  }, [revealChildren])
+  }, [])
 
-  return ref
+  return { ref, revealed }
 }
