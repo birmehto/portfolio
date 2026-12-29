@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowLeftIcon, ArrowUpRightIcon, GridIcon, ListIcon } from '../components/ui/Icons'
 import { ProjectCard } from '../components/ui/ProjectCard'
@@ -14,6 +14,24 @@ export function ProjectsPage({ onOpenProject, onTick }: ProjectsPageProps) {
   const [filter, setFilter] = useState<'All' | ProjectGroup>('All')
   const [query, setQuery] = useState('')
   const [view, setView] = useState<'grid' | 'list'>('grid')
+  const searchRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key === '/' &&
+        !(e.target instanceof HTMLInputElement) &&
+        !(e.target instanceof HTMLTextAreaElement) &&
+        !e.metaKey &&
+        !e.ctrlKey
+      ) {
+        e.preventDefault()
+        searchRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -31,7 +49,7 @@ export function ProjectsPage({ onOpenProject, onTick }: ProjectsPageProps) {
   }, [filter, query])
 
   return (
-    <main className="projects-page">
+    <main id="main-content" tabIndex={-1} className="projects-page">
       <section className="projects-hero">
         <Link to="/" className="back-link icon-label" onClick={onTick}>
           <ArrowLeftIcon size={14} /> home
@@ -45,7 +63,10 @@ export function ProjectsPage({ onOpenProject, onTick }: ProjectsPageProps) {
           </span>
         </h1>
         <p className="projects-sub">
-          indie apps, open-source packages, and shipped client software.
+          indie apps, open-source packages, and shipped client software —{' '}
+          <span className="proj-count tabular-nums">
+            {filtered.length} of {PROJECTS.length}
+          </span>
         </p>
 
         <div className="projects-toolbar">
@@ -67,11 +88,12 @@ export function ProjectsPage({ onOpenProject, onTick }: ProjectsPageProps) {
 
           <div className="toolbar-right">
             <input
+              ref={searchRef}
               type="search"
               className="proj-search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="filter…"
+              placeholder="filter… (/)"
               aria-label="Search projects"
             />
             <div className="mode-switch" role="group" aria-label="View layout">

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type { Project } from '../../types'
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, CloseIcon } from './Icons'
 
@@ -19,16 +19,60 @@ export function ProjectDrawer({
   onPrev,
   onNext,
 }: ProjectDrawerProps) {
+  const closeBtnRef = useRef<HTMLButtonElement>(null)
+  const drawerRef = useRef<HTMLElement>(null)
+  const lastFocusedRef = useRef<HTMLElement | null>(null)
+  const wasOpen = useRef(false)
+
   useEffect(() => {
-    if (!project) return
+    if (!project) {
+      if (wasOpen.current) {
+        wasOpen.current = false
+        lastFocusedRef.current?.focus?.()
+        lastFocusedRef.current = null
+      }
+      return
+    }
+
+    if (!wasOpen.current) {
+      wasOpen.current = true
+      lastFocusedRef.current = document.activeElement as HTMLElement | null
+    }
 
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    requestAnimationFrame(() => closeBtnRef.current?.focus())
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-      if (e.key === 'ArrowLeft') onPrev()
-      if (e.key === 'ArrowRight') onNext()
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (e.key === 'ArrowLeft') {
+        onPrev()
+        return
+      }
+      if (e.key === 'ArrowRight') {
+        onNext()
+        return
+      }
+      if (e.key === 'Tab' && drawerRef.current) {
+        const focusable = Array.from(
+          drawerRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        )
+        if (focusable.length === 0) return
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     }
 
     window.addEventListener('keydown', onKeyDown)
@@ -50,12 +94,13 @@ export function ProjectDrawer({
       aria-labelledby="drawer-title"
       onClick={onClose}
     >
-      <aside className="drawer" onClick={(e) => e.stopPropagation()}>
+      <aside ref={drawerRef} className="drawer" onClick={(e) => e.stopPropagation()}>
         <div className="drawer__top">
           <span className="drawer__meta tabular-nums">
             {num} / {String(total).padStart(2, '0')} — {project.group.toLowerCase()}
           </span>
           <button
+            ref={closeBtnRef}
             type="button"
             className="drawer__close"
             onClick={onClose}

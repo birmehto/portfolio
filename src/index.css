@@ -858,6 +858,9 @@ a:hover .arr {
 }
 
 .stack-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   padding: 7px 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -867,10 +870,21 @@ a:hover .arr {
   transition: border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease);
 }
 
+.tech-icon {
+  flex-shrink: 0;
+  opacity: 0.85;
+  transition: color 0.18s var(--ease), opacity 0.18s var(--ease);
+}
+
 .stack-chip:hover {
   border-color: var(--acid);
   color: var(--text);
   transform: translateY(-1px);
+}
+
+.stack-chip:hover .tech-icon {
+  color: var(--acid);
+  opacity: 1;
 }
 
 /* Dedicated /projects Screen */
@@ -1532,4 +1546,31 @@ a:hover .arr {
 .tcard__links a:hover svg {
   opacity: 1;
   transform: translate(1.5px, -1.5px);
+}
+
+/* Accessibility skip link & live project count */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  font: 600 13px/1 var(--font-mono);
+  transition: top 0.16s var(--ease);
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+.proj-count {
+  color: var(--acid);
+  font: 500 12px/1 var(--font-mono);
+}
+
+main:focus {
+  outline: none;
 }

@@ -6,6 +6,16 @@
     <meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)" />
     <title>Bir Mehto — apps &amp; dev tools</title>
+    <script>
+      try {
+        var t = localStorage.getItem('theme');
+        document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+        var a = localStorage.getItem('accent');
+        if (a && ['#c8ff3d', '#ff5e28', '#60a5fa', '#f472b6'].indexOf(a) !== -1) {
+          document.documentElement.style.setProperty('--acid', t === 'light' ? '#141413' : a);
+        }
+      } catch (e) {}
+    </script>
     <meta
       name="description"
       content="Flutter developer building fast offline readers, video players, cross-platform mobile apps, and open-source developer tools."

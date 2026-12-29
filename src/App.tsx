@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
-import { ScrollScene3D } from './components/three/ScrollScene3D'
 import { CommandPalette } from './components/ui/CommandPalette'
 import { ConfettiBurst } from './components/ui/ConfettiBurst'
 import { FloatingDock } from './components/ui/FloatingDock'
@@ -16,10 +15,15 @@ import {
 } from './components/ui/Icons'
 import { ProjectCard } from './components/ui/ProjectCard'
 import { ProjectDrawer } from './components/ui/ProjectDrawer'
+import { TechIcon } from './components/ui/TechIcons'
 import { CONTACT_LINKS, PROJECTS, SKILL_GROUPS } from './data/content'
 import { ProjectsPage } from './pages/ProjectsPage'
 import type { Project } from './types'
 import { playPop, playTick } from './utils/sound'
+
+const ScrollScene3D = lazy(() =>
+  import('./components/three/ScrollScene3D').then((m) => ({ default: m.ScrollScene3D })),
+)
 
 type Theme = 'dark' | 'light'
 
@@ -122,7 +126,7 @@ function HomeScreen({
   }, [])
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       {/* Full-viewport Kinetic Hero */}
       <section className="hero-cinema" aria-label="Introduction">
         <div className="hero-cinema__content">
@@ -239,7 +243,8 @@ function HomeScreen({
               <div className="scard__pills">
                 {group.items.map((item) => (
                   <span key={item} className="stack-chip">
-                    {item.toLowerCase()}
+                    <TechIcon name={item} size={13} />
+                    <span>{item.toLowerCase()}</span>
                   </span>
                 ))}
               </div>
@@ -451,8 +456,13 @@ export default function App() {
 
   return (
     <div id="top" className="app-root">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
       <ScrollManager />
-      <ScrollScene3D theme={theme} accent={accent} active={isHome} />
+      <Suspense fallback={null}>
+        <ScrollScene3D theme={theme} accent={accent} active={isHome} />
+      </Suspense>
       <ConfettiBurst trigger={partyCount} accent={accent} />
 
       {isHome && (

@@ -114,9 +114,14 @@ export function ScrollScene3D({ theme, accent, active }: ScrollScene3DProps) {
   const themeRef = useRef(theme)
   const accentRef = useRef(accent)
   const activeRef = useRef(active)
+  const wakeRef = useRef<(() => void) | null>(null)
   themeRef.current = theme
   accentRef.current = accent
   activeRef.current = active
+
+  useEffect(() => {
+    wakeRef.current?.()
+  }, [active, theme, accent])
 
   useEffect(() => {
     const container = containerRef.current
@@ -342,7 +347,24 @@ export function ScrollScene3D({ theme, accent, active }: ScrollScene3DProps) {
       camera.position.z += (pose.cz - camera.position.z) * 0.06
       renderer.render(scene, camera)
 
-      if (!reducedMotion || pulse > 0) frameId = requestAnimationFrame(tick)
+      // Pause loop on /projects once dimmed into background to save battery
+      const settledInactive =
+        !activeRef.current &&
+        Math.abs(goalX - group.position.x) < 0.02 &&
+        Math.abs(goalScale - group.scale.x) < 0.01 &&
+        Math.abs(targetLight - uniforms.uLightMode.value) < 0.01 &&
+        pulse === 0
+
+      if ((!reducedMotion && !settledInactive) || pulse > 0) {
+        frameId = requestAnimationFrame(tick)
+      }
+    }
+
+    wakeRef.current = () => {
+      if (!hidden && !frameId) {
+        lastTime = 0
+        frameId = requestAnimationFrame(tick)
+      }
     }
 
     window.addEventListener('resize', resize)
@@ -352,6 +374,7 @@ export function ScrollScene3D({ theme, accent, active }: ScrollScene3DProps) {
     frameId = requestAnimationFrame(tick)
 
     return () => {
+      wakeRef.current = null
       cancelAnimationFrame(frameId)
       window.removeEventListener('resize', resize)
       window.removeEventListener('pointermove', onMove)
