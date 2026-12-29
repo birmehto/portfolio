@@ -1,6 +1,7 @@
 {
-  "rewrites": [
-    { "source": "/((?!favicon|apple-touch-icon|og-image|robots|sitemap|resume|images).*)", "destination": "/index.html" }
+  "redirects":[{"source":"/resume.pdf","destination":"https://raw.githubusercontent.com/birmehto/portfolio2/main/public/resume.pdf","permanent":false}], "rewrites": [
+    { "source": "/projects", "destination": "/index.html" },
+    { "source": "/projects/", "destination": "/index.html" }
   ],
   "headers": [
     {

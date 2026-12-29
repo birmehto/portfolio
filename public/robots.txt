@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bir-mehto.vercel.app/sitemap.xml
+Sitemap: https://birmehto.vercel.app/sitemap.xml
