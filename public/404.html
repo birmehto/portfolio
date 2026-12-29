@@ -1,1 +1,63 @@
-<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><title>404 | Bir Mehto</title><body style="background:#101010;color:white;font:22px Arial;padding:12vw"><h1 style="font-size:14vw;margin:0">404<span style="color:coral">.</span></h1><p>Page not found</p><a style="color:coral" href="/">Back home ↗</a></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0c0c0d" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>404 — bir mehto</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: #0c0c0d;
+        color: #ededeb;
+        font: 16px/1.5 'Space Grotesk', system-ui, sans-serif;
+        padding: 32px;
+      }
+      main { max-width: 480px; width: 100%; }
+      h1 {
+        margin: 0;
+        font-size: clamp(72px, 18vw, 148px);
+        line-height: 0.9;
+        letter-spacing: -0.06em;
+      }
+      h1 span { color: #c8ff3d; }
+      p {
+        margin: 16px 0 28px;
+        color: #98989f;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+      }
+      a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: #ededeb;
+        color: #0c0c0d;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      a:hover { background: #c8ff3d; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>404<span>.</span></h1>
+      <p>nothing at this route.</p>
+      <a href="/">← back home</a>
+    </main>
+  </body>
+</html>

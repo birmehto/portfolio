@@ -9,16 +9,20 @@ export const PROJECT_FILTERS: readonly ('All' | ProjectGroup)[] = [
 
 export const SKILL_GROUPS: SkillGroup[] = [
   {
-    category: 'Mobile',
-    items: ['Flutter', 'Dart', 'Kotlin', 'Material 3', 'Android TV'],
+    category: 'Mobile & UI',
+    items: ['Flutter', 'Dart', 'Material 3', 'Android TV', 'Foldables', 'Custom Canvas', 'Animations', 'Responsive UI'],
   },
   {
-    category: 'State & data',
-    items: ['Riverpod', 'Bloc', 'SQLite / Drift', 'Firebase', 'Supabase', 'REST APIs'],
+    category: 'State & Data',
+    items: ['Riverpod', 'Bloc / Cubit', 'GetX', 'Drift', 'SQLite (FTS5)', 'SharedPrefs', 'Clean Arch', 'Offline-First'],
   },
   {
-    category: 'Tools & design',
-    items: ['Rust / FFI', 'Python', 'Git & CI/CD', 'Docker', 'UX Design'],
+    category: 'Backend & Native',
+    items: ['Kotlin', 'Rust / FFI', 'Firebase', 'Supabase', 'REST APIs', 'GraphQL', 'IoT / MQTT', 'Python'],
+  },
+  {
+    category: 'Ship & Tools',
+    items: ['Git & GitHub Actions', 'Fastlane', 'Docker', 'Play Store', 'App Store', 'F-Droid', 'Thermal POS', 'GPS / Maps'],
   },
 ]
 
