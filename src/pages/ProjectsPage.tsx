@@ -1,112 +1,175 @@
-import { useRef, useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { PROJECTS } from '../data/content'
-import { TiltCard } from '../components/ui/TiltCard'
-import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { ArrowLeftIcon, ArrowUpRightIcon, GridIcon, ListIcon } from '../components/ui/Icons'
+import { ProjectCard } from '../components/ui/ProjectCard'
+import { PROJECT_FILTERS, PROJECTS } from '../data/content'
+import type { Project, ProjectGroup } from '../types'
 
-const TAG_CLASSES: Record<string, string> = {
-  default: 'project-tag',
-  green: 'project-tag green',
-  purple: 'project-tag purple',
-  orange: 'project-tag orange',
+interface ProjectsPageProps {
+  onOpenProject: (project: Project) => void
+  onTick: () => void
 }
 
-const BANNER_GRADIENTS: Record<string, string> = {
-  'lotus-digital-media': 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
-  'oswal-solar-pump': 'linear-gradient(135deg, #1b4332 0%, #2d6a4f 50%, #40916c 100%)',
-  tracktide: 'linear-gradient(135deg, #240046 0%, #3c096c 50%, #5a189a 100%)',
-  hni360: 'linear-gradient(135deg, #370617 0%, #6a040f 50%, #9d0208 100%)',
-  'aps-solar-pump': 'linear-gradient(135deg, #1b4332 0%, #2d6a4f 50%, #40916c 100%)',
-  dynamech: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
-  'susieq-customer': 'linear-gradient(135deg, #4a0e4e 0%, #7b2d8e 50%, #a855f7 100%)',
-  'susieq-branch': 'linear-gradient(135deg, #78350f 0%, #92400e 50%, #d97706 100%)',
-}
-
-function ProjectCard({ project, index }: { project: typeof PROJECTS[number]; index: number }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [imgFailed, setImgFailed] = useState(false)
+export function ProjectsPage({ onOpenProject, onTick }: ProjectsPageProps) {
+  const [filter, setFilter] = useState<'All' | ProjectGroup>('All')
+  const [query, setQuery] = useState('')
+  const [view, setView] = useState<'grid' | 'list'>('grid')
+  const searchRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.style.setProperty('--card-delay', `${index * 0.12}s`)
-          el.classList.add('visible')
-          observer.unobserve(el)
-        }
-      },
-      { threshold: 0.1 }
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [index])
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key === '/' &&
+        !(e.target instanceof HTMLInputElement) &&
+        !(e.target instanceof HTMLTextAreaElement) &&
+        !e.metaKey &&
+        !e.ctrlKey
+      ) {
+        e.preventDefault()
+        searchRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
-  const showImage = project.image && !imgFailed
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return PROJECTS.filter((p) => {
+      const matchesGroup = filter === 'All' || p.group === filter
+      if (!matchesGroup) return false
+      if (!q) return true
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        p.tags.some((t) => t.toLowerCase().includes(q)) ||
+        p.group.toLowerCase().includes(q)
+      )
+    })
+  }, [filter, query])
 
   return (
-    <div ref={ref} className="project-wrapper reveal">
-      <TiltCard className="project-card" maxTilt={6}>
-        <div className="project-preview" style={{ background: BANNER_GRADIENTS[project.id] }}>
-          <div className="preview-bg" />
-          <span className="preview-icon">{project.icon}</span>
-          {showImage && (
-            <img
-              src={project.image}
-              alt={project.title}
-              className="project-banner"
-              loading="lazy"
-              onError={() => setImgFailed(true)}
+    <main id="main-content" tabIndex={-1} className="projects-page">
+      <section className="projects-hero">
+        <Link to="/" className="back-link icon-label" onClick={onTick}>
+          <ArrowLeftIcon size={14} /> home
+        </Link>
+        <h1>
+          <span className="mask">
+            <span className="mask__in">
+              all <span className="serif">projects</span>
+              <span className="acid-dot">.</span>
+            </span>
+          </span>
+        </h1>
+        <p className="projects-sub">
+          indie apps, open-source packages, and shipped client software —{' '}
+          <span className="proj-count tabular-nums">
+            {filtered.length} of {PROJECTS.length}
+          </span>
+        </p>
+
+        <div className="projects-toolbar">
+          <div className="filter-pills" role="group" aria-label="Filter projects">
+            {PROJECT_FILTERS.map((item) => (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={item === filter}
+                onClick={() => {
+                  setFilter(item)
+                  onTick()
+                }}
+              >
+                {item.toLowerCase()}
+              </button>
+            ))}
+          </div>
+
+          <div className="toolbar-right">
+            <input
+              ref={searchRef}
+              type="search"
+              className="proj-search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="filter… (/)"
+              aria-label="Search projects"
             />
-          )}
-        </div>
-        <div className="project-body">
-          <div className="project-tags">
-            {project.tags.map((tag) => (
-              <span key={tag.label} className={TAG_CLASSES[tag.variant]}>
-                {tag.label}
-              </span>
-            ))}
+            <div className="mode-switch" role="group" aria-label="View layout">
+              <button
+                type="button"
+                className="icon-label"
+                aria-pressed={view === 'grid'}
+                onClick={() => { setView('grid'); onTick() }}
+              >
+                <GridIcon size={13} /> grid
+              </button>
+              <button
+                type="button"
+                className="icon-label"
+                aria-pressed={view === 'list'}
+                onClick={() => { setView('list'); onTick() }}
+              >
+                <ListIcon size={13} /> list
+              </button>
+            </div>
           </div>
-          <h3 className="project-title">{project.title}</h3>
-          <p className="project-desc">{project.description}</p>
-          <div className="project-links">
-            {project.links.map((link) => (
-              <a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2zm16 14H5V5h14v14z"/><path d="M12 7l-5 5h4v5h2v-5h4l-5-5z"/></svg>
-                {link.label}
-              </a>
-            ))}
-          </div>
         </div>
-      </TiltCard>
-    </div>
-  )
-}
+      </section>
 
-export default function ProjectsPage() {
-  useDocumentTitle('Work | Bir Mehto')
-
-  return (
-    <main className="page-projects">
-      <div className="projects-hero">
-        <div className="container">
-          <Link to="/" className="projects-back">&larr; Home</Link>
-          <h1 className="projects-page-title">Featured <span className="highlight">Work</span></h1>
-          <p className="projects-page-sub">
-            Apps I&rsquo;ve designed and built from the ground up &mdash; each with its own unique challenges and tech stack.
-          </p>
+      {filtered.length === 0 ? (
+        <div className="projects-empty">
+          no projects match &ldquo;{query}&rdquo;.
+          <button
+            type="button"
+            className="lab-btn"
+            onClick={() => { setQuery(''); setFilter('All') }}
+          >
+            reset
+          </button>
         </div>
-      </div>
-
-      <div className="container">
-        <div className="projects-grid">
-          {PROJECTS.map((project, i) => (
-            <ProjectCard key={project.id} project={project} index={i} />
+      ) : view === 'grid' ? (
+        <div className="gallery projects-grid-all" key={`g-${filter}-${query}`}>
+          {filtered.map((project, idx) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              index={idx}
+              className="card--enter"
+              style={{ animationDelay: `${Math.min(idx * 40, 280)}ms` }}
+              onOpen={onOpenProject}
+            />
           ))}
         </div>
-      </div>
+      ) : (
+        <div className="ledger projects-ledger-all" key={`l-${filter}-${query}`}>
+          {filtered.map((project) => (
+            <article
+              key={project.id}
+              className="ledger__row"
+              onClick={() => onOpenProject(project)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  onOpenProject(project)
+                }
+              }}
+            >
+              <div className="ledger__title">
+                <h3>{project.title}</h3>
+                <p>{project.description}</p>
+              </div>
+              <span className="ledger__tags">{project.tags.slice(0, 2).join(' · ')}</span>
+              <span className="ledger__arrow" aria-hidden="true">
+                <ArrowUpRightIcon size={15} />
+              </span>
+            </article>
+          ))}
+        </div>
+      )}
     </main>
   )
 }

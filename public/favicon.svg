@@ -1,10 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#C4A8F0"/>
-      <stop offset="1" stop-color="#9B7ED8"/>
-    </linearGradient>
-  </defs>
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#17141D"/>
-  <text x="32" y="45" font-family="Sora, Inter, Arial, sans-serif" font-size="38" font-weight="700" fill="url(#g)" text-anchor="middle">B</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0C0C0D"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5"/>
+  <text x="27" y="45" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="800" fill="#EDEDEB" text-anchor="middle">B</text>
+  <circle cx="47.5" cy="43.5" r="4.8" fill="#C8FF3D"/>
 </svg>

@@ -1,38 +1,29 @@
-export interface Skill {
-  id: string
-  name: string
-  description: string
-  icon: string
-  color: 'blue' | 'purple' | 'green' | 'orange' | 'pink' | 'teal'
-}
+export type ProjectGroup = 'Apps' | 'Packages' | 'Client work'
 
-export interface ProjectTag {
+export interface ProjectLink {
   label: string
-  variant: 'default' | 'green' | 'purple' | 'orange'
+  url: string
 }
 
 export interface Project {
   id: string
   title: string
   description: string
-  icon: string
-  image?: string
-  tags: ProjectTag[]
-  links: { label: string; url: string }[]
+  group: ProjectGroup
+  featured?: boolean
+  tags: string[]
+  links: ProjectLink[]
+  artLabel: string
+  artSymbol?: string
 }
 
-export interface Stat {
-  number: string
-  label: string
+export interface SkillGroup {
+  category: string
+  items: string[]
 }
 
 export interface ContactLink {
-  icon: string
   label: string
   href: string
-}
-
-export interface NavLink {
-  label: string
-  href: string
+  external?: boolean
 }
